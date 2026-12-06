@@ -1,29 +1,49 @@
 # Brownian Motion
 
-A C++17 simulation of a particle taking 65,536 random steps in three dimensions. The project also simulates fractional Brownian motion to explore how correlations between steps change the path.
+A C++17 simulation of a particle diffusing in three dimensions. The project traces one Brownian path, then uses fractional Brownian motion to investigate how correlations between successive steps affect the roughness of a trajectory.
 
-<p align="center"><img src="figures/trajectory-3d-reframed.gif" width="650" alt="A growing three-dimensional Brownian path with blue circles marking the start and current position"></p>
+## Governing Equation
 
-## What is Brownian motion?
+A small particle suspended in a fluid moves erratically as surrounding molecules strike it. Brownian motion models the accumulated displacement over many collisions. The same process describes tracer diffusion in physics and supplies the random fluctuations in financial models such as geometric Brownian motion.
 
-A particle suspended in a fluid moves erratically as surrounding molecules collide with it. Brownian motion models the accumulated effect of those collisions. Its increments over disjoint time intervals are independent, and the variance of each increment grows with the length of the interval.
-
-In physics, this describes the diffusion of tracer particles. In finance, Brownian motion supplies the random shocks in models such as geometric Brownian motion for asset prices.
-
-## Governing equations
-
-For a particle starting at the origin with diffusion coefficient $D$, each position update is
+For a particle diffusing freely from the origin, the position update over a time interval $\Delta t$ is
 
 $$
-\mathbf{X}_{n+1}=\mathbf{X}_n+\sqrt{2D\,\Delta t}\,\mathbf{Z}_n,
+\mathbf{X}_{n+1}=\mathbf{X}_n+\sqrt{2D\Delta t}\,\mathbf{Z}_n,
 \qquad \mathbf{Z}_n\sim\mathcal{N}(\mathbf{0},I_3).
 $$
 
-The solver draws a fresh Gaussian vector at each step. In three dimensions the mean square displacement is $\mathbb{E}[\|\mathbf{X}(t)\|^2]=6Dt$. The animation uses $D=1/2$ in model units.
+Here $D$ is the diffusion coefficient. Each step uses three independent standard normal draws, one for each coordinate. The mean displacement is zero, but the mean squared distance from the origin grows with time. In three dimensions,
 
-For one-dimensional fractional Brownian motion, $\mathbb{E}[B_H(t)^2]=t^{2H}$. The Hurst exponent $H$ controls how increments correlate. The code uses Cholesky factorisation to compare $H=0.2$, $0.5$ and $0.8$. [View the comparison](figures/hurst-comparison.gif)
+$$
+\mathbb{E}\!\left[\|\mathbf{X}(t)\|^2\right]=6Dt.
+$$
 
-## Run
+## Three-Dimensional Trajectory
+
+<p align="center"><img src="figures/trajectory-3d-reframed.gif" width="650" alt="A three-dimensional Brownian trajectory growing from its starting point"></p>
+
+<p align="center"><i>One path over a unit time interval. The blue circles mark the starting point and the current position.</i></p>
+
+The simulation takes 65,536 steps with $D=1/2$ in model units. The particle can double back towards its starting point at any step. The linear growth in squared distance describes an average over many paths.
+
+## Fractional Brownian Motion
+
+The second experiment compares one-dimensional paths with Hurst exponents $H=0.2$, $0.5$ and $0.8$. At $H=0.2$, successive increments are negatively correlated and the path frequently reverses direction. At $H=0.8$, increments are positively correlated and longer trends emerge. The middle case, $H=0.5$, recovers ordinary Brownian motion. [View the three paths side by side](figures/hurst-comparison.gif)
+
+## Numerical Method
+
+For each $H$, the code builds the covariance matrix of 512 equally spaced increments and computes its Cholesky factor. Multiplying this factor by a vector of independent Gaussian draws produces the correlated increments. Their cumulative sum gives the path. All three cases use the same underlying draws within each trial.
+
+The simulation averages the squared displacement over 1,024 paths for each $H$ and compares it with the theoretical scaling law
+
+$$
+\mathbb{E}[B_H(t)^2]=t^{2H}.
+$$
+
+On logarithmic axes the predicted slopes are $0.4$, $1.0$ and $1.6$. [View the scaling comparison](figures/scaling.png)
+
+## Build and Reproduce
 
 With a C++17 compiler, Python 3 and Make installed, run from the project folder:
 
@@ -40,3 +60,5 @@ brownian.exe
 py -m pip install -r requirements.txt
 py render.py
 ```
+
+The C++ program writes the trajectories and ensemble averages to `output/`. The Python renderer reads these files and generates the figures and animations in `figures/`.
