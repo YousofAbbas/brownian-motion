@@ -1,0 +1,6 @@
+/output/
+/brownian
+/brownian.exe
+*.obj
+__pycache__/
+.venv/
