@@ -1,4 +1,4 @@
-# Brownian Motion in Three Dimensions
+# Brownian Motion
 
 A C++17 simulation of a particle taking 65,536 random steps in three dimensions. The project also simulates fractional Brownian motion to explore how correlations between steps change the path.
 
