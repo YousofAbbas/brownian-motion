@@ -84,7 +84,7 @@ def spatial():
 
     update(len(t)-1)
     fig.savefig(FIG/"trajectory-3d.png",dpi=225)
-    animate(fig,np.linspace(0,len(t)-1,49,dtype=int),update,"trajectory-3d.gif")
+    animate(fig,np.linspace(0,len(t)-1,49,dtype=int),update,"trajectory-3d-reframed.gif")
     plt.close(fig)
 
 

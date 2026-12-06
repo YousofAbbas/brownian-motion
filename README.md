@@ -2,7 +2,7 @@
 
 A C++17 simulation of a particle taking 65,536 random steps in three dimensions. The project also simulates fractional Brownian motion to explore how correlations between steps change the path.
 
-<p align="center"><img src="figures/trajectory-3d.gif" width="650" alt="A growing three-dimensional Brownian path with blue circles marking the start and current position"></p>
+<p align="center"><img src="figures/trajectory-3d-reframed.gif" width="650" alt="A growing three-dimensional Brownian path with blue circles marking the start and current position"></p>
 
 ## What is Brownian motion?
 
